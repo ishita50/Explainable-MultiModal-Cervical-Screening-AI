@@ -1,0 +1,480 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CerviAI | Image Analysis Results</title>
+
+    <style>
+        :root {
+            --bg: #faf8fc;
+            --lavender: #f6f1fa;
+            --purple: #7b4bb7;
+            --dark-purple: #543078;
+            --text: #2c2234;
+            --muted: #766b80;
+            --border: #eee6f3;
+            --white: #ffffff;
+            --low: #2e8b57;
+            --low-bg: #e8f5ee;
+            --moderate: #c77d0a;
+            --moderate-bg: #fdf3e0;
+            --high: #c0392b;
+            --high-bg: #fbe9e7;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        nav {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 17px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            text-decoration: none;
+            font-size: 25px;
+            font-weight: 700;
+            color: #261b35;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .logo span:last-child { color: var(--purple); }
+
+        .logo-mark {
+            width: 31px;
+            height: 31px;
+            border-radius: 9px;
+            background: var(--purple);
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+        }
+
+        .nav-links { display: flex; flex-wrap: wrap; gap: 22px; }
+        .nav-links a { text-decoration: none; color: var(--text); font-size: 14px; }
+        .nav-links a:hover { color: var(--purple); }
+
+        .container { max-width: 1150px; width: 92%; margin: 35px auto; }
+
+        .page-heading { margin-bottom: 25px; }
+        .page-heading h1 { color: var(--dark-purple); font-size: 30px; margin-top: 10px; }
+        .page-heading p { color: var(--muted); margin-top: 5px; }
+
+        .tag {
+            display: inline-block;
+            background: var(--lavender);
+            color: var(--purple);
+            padding: 6px 13px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 18px rgba(85, 48, 120, 0.04);
+            min-width: 0;
+        }
+
+        .card h2 { font-size: 20px; color: var(--dark-purple); margin-bottom: 14px; }
+        .card h3 { font-size: 16px; margin-bottom: 10px; }
+        .muted { color: var(--muted); font-size: 13px; }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 6px 0;
+        }
+
+        .risk-low { background: var(--low-bg); color: var(--low); }
+        .risk-moderate { background: var(--moderate-bg); color: var(--moderate); }
+        .risk-high { background: var(--high-bg); color: var(--high); }
+        .risk-unknown { background: var(--lavender); color: var(--muted); }
+
+        .score-block { margin-top: 18px; }
+
+        .score-label {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        .meter {
+            height: 12px;
+            border-radius: 12px;
+            background: #efe9f4;
+            overflow: hidden;
+        }
+
+        .meter-fill { height: 100%; border-radius: 12px; }
+        .fill-low { background: var(--low); }
+        .fill-moderate { background: var(--moderate); }
+        .fill-high { background: var(--high); }
+        .fill-unknown { background: var(--muted); }
+
+        .notice {
+            background: var(--lavender);
+            border-left: 4px solid var(--purple);
+            padding: 14px 16px;
+            margin-top: 18px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .notice p { margin-top: 6px; }
+
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .image-frame {
+            min-height: 250px;
+            background: #f8f5fa;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .image-frame img {
+            display: block;
+            width: 100%;
+            max-height: 380px;
+            object-fit: contain;
+        }
+
+        .placeholder { padding: 25px; color: var(--muted); text-align: center; }
+
+        .legend {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .gradient {
+            height: 10px;
+            flex: 1;
+            border-radius: 10px;
+            background: linear-gradient(to right, #c9b6ed, #a26ee0, #f5a623, #e74c3c);
+        }
+
+        .regions { list-style: none; margin-top: 10px; }
+
+        .regions li {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        .regions li:last-child { border-bottom: none; }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .guidance {
+            background: #fbf9fe;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+        .guidance h3 { color: var(--dark-purple); }
+        .guidance p + p { margin-top: 10px; }
+
+        .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 25px 0 40px; }
+
+        .btn {
+            display: inline-block;
+            border-radius: 9px;
+            padding: 12px 22px;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--purple);
+            color: var(--white);
+            border: 1px solid var(--purple);
+        }
+
+        .btn-primary:hover { background: var(--dark-purple); }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--purple);
+            border: 1px solid var(--purple);
+        }
+
+        .btn-secondary:hover { background: var(--lavender); }
+
+        footer {
+            background: var(--white);
+            border-top: 1px solid var(--border);
+            padding: 20px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        @media (max-width: 700px) {
+            .image-grid, .two-column { grid-template-columns: 1fr; }
+            .page-heading h1 { font-size: 25px; }
+            .card { padding: 18px; }
+            .image-frame { min-height: 200px; }
+            .nav-links { gap: 14px; }
+            .regions li { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% set level = (risk_indicator | default('', true)) | lower %}
+  {% set level_class = level if level in ['low', 'medium', 'high'] else 'unknown' %}
+{% if level_class == 'medium' %}
+    {% set level_class = 'moderate' %}
+{% endif %}
+    {% set cell_type = (predicted_cell_type | default('', true)) | replace('im_', '') | replace('_', ' ') | replace('-', ' ') %}
+    {% set has_score = abnormality_score is defined and abnormality_score is not none %}
+
+    {% if has_score %}
+        {% set score_value = [0, [abnormality_score | float, 100] | min] | max %}
+    {% else %}
+        {% set score_value = 0 %}
+    {% endif %}
+
+    <nav>
+        <a href="/" class="logo">
+            <span class="logo-mark">✦</span>
+            Cervi<span>AI</span>
+        </a>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/choose">Dashboard</a>
+            <a href="/image_upload">Image Analysis</a>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <section class="page-heading">
+            <span class="tag">AI IMAGE ANALYSIS</span>
+            <h1>Image Analysis Results</h1>
+            <p>Your AI-assisted cell image screening result and the regions that influenced it.</p>
+        </section>
+
+        <section class="card">
+            <div class="result-header">
+                <div>
+                    <h2>IMAGE-BASED INDICATOR</h2>
+
+                    <div class="risk-badge risk-{{ level_class }}">
+    {% if level_class != 'unknown' %}
+        {{ level | capitalize }}
+    {% else %}
+        Result unavailable
+    {% endif %}
+</div>
+
+                    <p class="muted">
+                        Predicted cell type:
+                        <strong>{{ cell_type if cell_type else 'Not available' }}</strong>
+                    </p>
+                </div>
+
+                <span class="tag">Preliminary AI result</span>
+            </div>
+
+            <div class="score-block">
+                <div class="score-label">
+                    <span>Model-derived abnormality indicator score</span>
+                    <strong>
+                        {% if has_score %}
+                            {{ "%.1f" | format(score_value) }}%
+                        {% else %}
+                            Not available
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="meter">
+    <div class="meter-fill fill-{{ level_class }}"
+         data-width="{{ score_value }}">
+    </div>
+</div>
+            </div>
+
+            
+        </section>
+
+        <section class="card">
+            <h2>Visual Explanation</h2>
+
+            <div class="image-grid">
+                <div>
+                    <h3>Uploaded Image</h3>
+                    <div class="image-frame">
+                        {% if image_path %}
+                            <img src="{{ image_path }}" alt="Uploaded cervical cell image">
+                        {% else %}
+                            <div class="placeholder">Uploaded image is not available.</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div>
+                    <h3>AI Explanation Heatmap</h3>
+                    <div class="image-frame">
+                        {% if heatmap_path %}
+                            <img src="{{ heatmap_path }}" alt="Heatmap showing image regions that influenced the model">
+                        {% else %}
+                            <div class="placeholder">Heatmap is not available for this result.</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="legend">
+                        <span>Lower influence</span>
+                        <div class="gradient"></div>
+                        <span>Higher influence</span>
+                    </div>
+
+                    <p class="muted" style="margin-top: 8px;">
+                        Colours show relative model influence. Highlighted areas do not
+                        necessarily indicate abnormal cells or cancer.
+                    </p>
+                </div>
+            </div>
+
+            {% if top_regions %}
+            <div style="margin-top: 20px;">
+                <h3>Most Influential Regions</h3>
+                <ul class="regions">
+                    {% for region in top_regions %}
+                    <li>
+                        <span>{{ region.name }}</span>
+                        <strong>{{ "%.1f" | format(region.contribution | float) }}% of influence</strong>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <div class="notice">
+                <strong>Understanding your heatmap</strong>
+                <p>
+                    {% if explained_target %}
+                        Highlighted regions show which parts of the image most influenced
+                        the model's {{ explained_target }}.
+                    {% else %}
+                        Highlighted regions show which parts of the image influenced the AI result.
+                    {% endif %}
+                    These highlights do not confirm cancer or indicate personal cancer risk.
+                </p>
+            </div>
+        </section>
+
+        <section class="two-column">
+
+            <div class="card">
+                <h2>Understanding Your Result</h2>
+
+                
+<p>
+    The result shows cell patterns that may require further
+    evaluation for cervical abnormalities. Please consult a
+    qualified healthcare professional for appropriate screening
+    and testing.
+</p>
+
+<div class="notice">
+    <strong>Recommended Next Steps</strong>
+    <ol style="padding-left: 22px; margin-top: 10px;">
+        <li>Discuss the result with a qualified healthcare professional.</li>
+        <li>Complete any screening or follow-up recommended by your clinician.</li>
+        <li>Keep your screening records and follow-up appointments.</li>
+    </ol>
+</div>
+
+
+            
+                
+            
+        </section>
+
+        <div class="actions">
+            <a href="/full_report" class="btn btn-primary">See Full Report</a>
+            <a href="/image_upload" class="btn btn-secondary">Analyze Another Image</a>
+        </div>
+
+    </main>
+
+    <footer>
+        CerviAI — Educational AI screening support.
+        {{ disclaimer | default("Not a substitute for professional medical assessment.", true) }}
+    </footer>
+
+    {% include "chatbot.html" %}
+<script>
+    document.querySelectorAll(".meter-fill").forEach(function (bar) {
+        const score = Number(bar.dataset.width);
+        const safeScore = Number.isFinite(score)
+            ? Math.max(0, Math.min(100, score))
+            : 0;
+
+        bar.style.width = safeScore + "%";
+    });
+</script>
+</body>
+</html>
